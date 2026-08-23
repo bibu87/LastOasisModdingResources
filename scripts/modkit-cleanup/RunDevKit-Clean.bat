@@ -8,6 +8,9 @@ set "MODKIT_ROOT=%~dp0.."
 set "CLEANUP_PS=%~dp0Clean-ModkitLeftovers.ps1"
 set "LOG_DIR=%~dp0Saved\Logs"
 set "LOG_FILE=%LOG_DIR%\ModkitCleanup.log"
+set "DEPS_PS=%~dp0Sync-ModDependencies.ps1"
+set "WATCH_MINUTES=%~1"
+if "%WATCH_MINUTES%"=="" set "WATCH_MINUTES=10"
 
 if not exist "%LOG_DIR%" mkdir "%LOG_DIR%" >NUL 2>&1
 
@@ -58,6 +61,18 @@ if exist "%MODKIT_ROOT%\Engine\Binaries\Win64\UE4Editor-Win64-DebugGame-Cmd.exe"
 
 cd /d %engine_dir%
 start UE4Editor.exe "%~dp0Mist.uproject" -Installed -ModDevKit
+
+REM --- Keep cross-mod dependencies alive --------------------------------------
+REM The Mod Manager (CopySelectedModAssets) deletes every non-selected mod's
+REM .uasset files from Content\Mods a few seconds into startup, which breaks
+REM cross-mod Blueprint references. This watcher puts them back as they go, then
+REM exits once they have been left alone for a while (see Sync-ModDependencies.ps1).
+if exist "%DEPS_PS%" (
+    echo Starting mod dependency watcher, cap %WATCH_MINUTES% minutes...
+    start "Mod dependency watcher" powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%DEPS_PS%" -WatchMinutes %WATCH_MINUTES% -IntervalSeconds 0.2
+) else (
+    echo Sync-ModDependencies.ps1 not found -- cross-mod refs may break.
+)
 
 endlocal
 exit /b 0
