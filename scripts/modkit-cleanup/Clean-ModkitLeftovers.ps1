@@ -39,7 +39,10 @@ function Ensure-Dir([string]$Path) {
 
 # --- 1. Restore originals (backing up modded current versions) ---------------
 $restoreCount = 0
-if (Test-Path $OriginalAssetDir) {
+# Some setups redirect the Mod Manager's copies to Game\OrigAssets (outside Content).
+$OriginalAssetDirs = @($OriginalAssetDir, (Join-Path $ModkitRoot 'Game\OrigAssets'))
+foreach ($OriginalAssetDir in $OriginalAssetDirs) {
+  if (Test-Path $OriginalAssetDir) {
     Get-ChildItem -Path $OriginalAssetDir -Recurse -File | ForEach-Object {
         $rel  = $_.FullName.Substring($OriginalAssetDir.Length).TrimStart('\','/')
         $dest = Join-Path $ContentDir $rel
@@ -56,6 +59,7 @@ if (Test-Path $OriginalAssetDir) {
         }
         $restoreCount++
     }
+  }
 }
 
 # --- 2. Delete Content\Mods subfolders (by moving them into backup) ----------

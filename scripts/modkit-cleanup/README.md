@@ -18,7 +18,8 @@ what your mod actually contains.
 
 This launcher fixes it by **always starting the editor in a pristine state**:
 
-1. Restores every backed-up file in `Game\Content\OriginalAsset\` back to its
+1. Restores every backed-up file in `Game\Content\OriginalAsset\` (and
+   `Game\OrigAssets\`, if present) back to its
    original location under `Game\Content\Mist\`.
 2. Removes every subfolder under `Game\Content\Mods\`.
 
