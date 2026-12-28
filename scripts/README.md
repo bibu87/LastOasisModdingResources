@@ -2,8 +2,6 @@
 
 Standalone Python 3 scripts that run **on the host** (not inside the Modkit's UE editor). Standard library only — no `pip install` step.
 
-For editor-side scripts (Python that runs inside the Modkit), see [`modkit/`](modkit/).
-
 For UAsset diagnostic + recovery tools (when the editor's load + re-save cycle damaged assets), see [`uasset/`](uasset/).
 
 For a pre-launch cleanup launcher that resets the Modkit to a pristine state before each editor session (PowerShell + batch wrapper, not Python), see [`modkit-cleanup/`](modkit-cleanup/).

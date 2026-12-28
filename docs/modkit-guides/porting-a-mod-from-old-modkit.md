@@ -167,7 +167,7 @@ New format:
 | `active` | typically `false` | typically `true` | Controls whether this mod is enabled when the ModKit boots into mod-selection. |
 | `creator` | SteamID64 of author | unchanged | The example in the official doc shows different trailing digits between v2 and v3; in practice this should be your own SteamID64. |
 | `assetsToCook` | required | unchanged | Path → asset-type map. Drives the cooker. |
-| `modDependencies` | `[]` | `[]` | Workshop IDs of referenced mods. See [Mod references](mod-references.md). |
+| `modDependencies` | `[]` | `[]` | Workshop IDs of referenced mods. |
 | `author` | — | new | Display name (string), distinct from `creator` SteamID64. |
 | `createdAssets` | — | new | Assets newly authored by this mod. |
 | `modifiedAssets` | — | new | Stock assets this mod overrides. |
@@ -288,6 +288,5 @@ If your source files have been wiped from disk entirely, the original Workshop z
 
 ## Related guides
 
-- [How to make and upload a mod](how-to-make-and-upload-a-mod.md) — Mod Manager, cooking, and Workshop upload from scratch.
+- `Game/Modkit.MD` in your Modkit install — official reference for the Mod Manager, cooking, uploading and dependencies.
 - [Host a modded server](host-a-modded-server.md) — for verifying the migrated mod in a real server before re-publishing.
-- [Mod references](mod-references.md) — if your old mod listed dependencies under v2, double-check they're still in `modDependencies` after the migration.

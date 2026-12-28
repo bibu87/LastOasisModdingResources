@@ -87,7 +87,7 @@ Each oasis under the realm has its own row.
 | Field | Type | Purpose |
 | --- | --- | --- |
 | **Oasis Name** | text | Internal name; not always shown to players. |
-| **Map Selection** | list | Stock LO map. Custom maps are **not** in this dropdown — they're loaded via the server's `-MapPath=` command-line flag instead; see [load-custom-maps.md](modkit-guides/load-custom-maps.md). |
+| **Map Selection** | list | Stock LO map. Custom maps are not listed in this dropdown; see [Custom maps](modkit-guides/host-a-modded-server.md#custom-maps). |
 | **Activation** | toggle | Whether this oasis is currently running. Toggle off to take a single map down for maintenance without taking the whole realm offline. |
 | **Server Pool** | list | Which named pool this oasis belongs to. Default is `General`. Custom pools (e.g. `Event`, `Backup`) are useful for batch operations and for isolating event maps. |
 
@@ -208,8 +208,8 @@ Mods=1234567890,1234567891,1234567892
 ### Rules
 
 1. **Comma-separated Steam Workshop IDs.** No spaces, no quotes.
-2. **Every dependency must be listed explicitly.** MyRealm does not auto-resolve dependency chains. If mod A depends on mod B, both IDs go in `Mods=`. See [mod-references.md](modkit-guides/mod-references.md) for why.
-3. **The IDs in `Mods=` must also exist as folders on the server's filesystem** under `Mist/Content/Mods/<MOD_ID>/`. MyRealm publishes the list to clients but does not place the files on the server box — that's SteamCMD's job. See [host-a-modded-server.md](modkit-guides/host-a-modded-server.md) for the install/update workflow.
+2. **Every dependency must be listed explicitly.** MyRealm does not auto-resolve dependency chains. If mod A depends on mod B, both IDs go in `Mods=`. List dependencies first: the order is the load order.
+3. **The server installs the listed mods itself**, then stops and needs a restart. See [host-a-modded-server.md](modkit-guides/host-a-modded-server.md#getting-your-mods-onto-the-server).
 4. **Branch parity.** Both client and server must be on the same Steam branch — the default branch supports modded play (older docs mention an `SDKTest` opt-in, no longer required).
 5. **EAC must be off** on the server (`-noeac` launch flag). EAC and mods are mutually exclusive.
 
@@ -217,9 +217,9 @@ Mods=1234567890,1234567891,1234567892
 
 | Symptom | Likely cause |
 | --- | --- |
-| Server boots but no mods load | `Mods=` empty in MyRealm, or files not on disk under `Mist/Content/Mods/`. |
+| Server boots but no mods load | `Mods=` empty in MyRealm, or the server has not been restarted since it downloaded them. |
 | Server fails to boot with "missing mod" log line | Dependency missing from `Mods=`. Add the missing ID, restart. |
-| Players see server but get version-mismatch on join | Workshop mod was updated; server hasn't pulled the new version. Run the SteamCMD updater, restart. |
+| Players see server but get version-mismatch on join | Workshop mod was updated; server hasn't pulled the new version. Restart the server. |
 | Modded realm doesn't appear in browser at all | Realm not active in MyRealm, or branch mismatch on either side (both should be on the default Steam branch in current builds). |
 
 ### Naming convention
@@ -255,11 +255,11 @@ Pools are an organisational layer over oases.
 1. **MyRealm → New Realm.** Set name, description, password, allowed platforms, MOTD.
 2. **Note the CustomerKey and ProviderKey.** Paste both into your server launch script.
 3. **Choose hosting mode** (typically *Multiple oasis* for a real realm).
-4. **Add at least one oasis.** Pick a stock map; for custom maps you'll set `-MapPath=` on the launch line instead and leave the map dropdown unused.
+4. **Add at least one oasis.** Pick a stock map; for custom maps see [Custom maps](modkit-guides/host-a-modded-server.md#custom-maps).
 5. **Tune gameplay settings** — at minimum, set the multipliers (XP, harvest, foliage) and PvP toggles to your desired ruleset.
 6. **Realm → Gameplay → `Mods=`** — list every Workshop mod ID, including transitive dependencies.
 7. **Add realm admins** by SteamID for in-game commands.
-8. **Server-side**: install dedicated server (default Steam branch — `SDKTest` is no longer required), place mod folders under `Mist/Content/Mods/<MOD_ID>/`, build a launch script with `CustomerKey`, `ProviderKey`, `-noeac`, ports, slots — see [host-a-modded-server.md](modkit-guides/host-a-modded-server.md).
+8. **Server-side**: install dedicated server (default Steam branch — `SDKTest` is no longer required), build a launch script with `CustomerKey`, `ProviderKey`, `-noeac`, ports, slots — see [host-a-modded-server.md](modkit-guides/host-a-modded-server.md).
 9. **Set the realm to active**, boot the server, verify it appears in the in-game realm list.
 10. **Document the required mod list** in your community Discord and on the realm's description — server admins of mirrored realms need it, and players sometimes need it for troubleshooting.
 
@@ -270,8 +270,8 @@ Pools are an organisational layer over oases.
 - **Settings change doesn't take effect.** Most settings need a server restart. Toggling in MyRealm only updates the next-boot config.
 - **CustomerKey/ProviderKey leaked.** Rotate immediately from MyRealm Settings; old keys keep working until rotated.
 - **Wipe happened at the wrong time.** Decay time is **UTC**, not local. Convert before you set it.
-- **Mods= is set but server still fails to boot.** Mod folders aren't on disk — `Mods=` is the *announce* list, not the *install* list. Run SteamCMD to fetch each ID, copy into `Mist/Content/Mods/`.
-- **Custom map doesn't load.** The map dropdown only contains stock maps. Custom maps need `-MapPath="/Game/Mods/<YourMod>/<YourMap>"` on the server launch line, not a MyRealm setting.
+- **Mods= is set but server still fails to boot.** Check for a missing dependency, and check that the server was restarted after downloading its mods. If the download itself fails, use the [manual fallback](modkit-guides/host-a-modded-server.md#manual-download-fallback).
+- **Custom map doesn't load.** Check the path, the cook list and `Mods=`; see [Custom maps](modkit-guides/host-a-modded-server.md#custom-maps).
 - **Players say "[MODDED] xyz" doesn't appear in the list.** Branch mismatch — both client and server should be on the same Steam branch (default for both, in current builds). If the player is opted into any Steam Beta branch, switch off it.
 - **Per-oasis override "didn't apply"** — you saved a setting at the realm level, but the oasis already has an explicit override. Check the oasis's own settings tab; explicit overrides win.
 
@@ -295,7 +295,4 @@ When the live UI and this doc disagree, the live UI wins. PR welcome.
 ## Related
 
 - [Host a modded server](modkit-guides/host-a-modded-server.md) — server-side install, launch flags, dependency-list rules.
-- [Loading custom maps](modkit-guides/load-custom-maps.md) — `-MapPath=` for maps that aren't in the dropdown.
-- [Mod references](modkit-guides/mod-references.md) — why `Mods=` must list every dependency explicitly.
-- [How to make and upload a mod](modkit-guides/how-to-make-and-upload-a-mod.md) — author side; this doc is the operator side.
 - Hosting-provider-specific guides linked from the [main README](../README.md#hosting-provider-guides).
