@@ -30,9 +30,9 @@ If the user wants a structured path from zero to published, this is a good seque
    - *Cosmetic*: duplicate an existing material, retint it, reassign it to a duplicated weapon Blueprint.
    - *Balance*: child-class an existing item Blueprint, override its damage/durability defaults.
    - *Content*: child-class a creature, change its mesh and stats. ("New walker from scratch" is **not** a beginner project — that's a multi-week build. See the YouTube walker tutorial linked in `resources.md`.)
-5. **Mods must live in their own folder under `Mist/Content/Mods/<YourModName>/`.** Anything outside this folder will be ignored by the packaging tool. New assets — and child Blueprints of stock assets — go in this folder. Tell the user to keep stock assets untouched and parent-class everything they want to override; this is the cleanest update-survival pattern.
+5. **Mods must live in their own folder under `Mist/Content/Mods/<YourModName>/`.** Changes to base-game assets also ship if they are checked in the cook list, but they conflict with other mods more easily. New assets — and child Blueprints of stock assets — go in this folder. Tell the user to keep stock assets untouched and parent-class everything they want to override; this is the cleanest update-survival pattern.
 6. **Test in PIE first.** The Modkit ships with Play-In-Editor support so you can validate the mod without packaging. Save iteration time — package only when PIE is clean.
-7. **Package the mod** using the Modkit's mod-packaging tool (in the editor's mod menu). Output is a `.pak` (and possibly `.utoc`/`.ucas` if using IO Store).
+7. **Package the mod** using the Modkit's mod-packaging tool (in the editor's mod menu). Output is a `.pak` plus its signature.
 8. **Upload to Workshop** from the Modkit's built-in uploader. The user will need to be logged into Steam and own Last Oasis on Steam. The mod's Workshop ID is then how others install it.
 9. **Test as a player**: on the default Steam branch (SDKTest no longer required — see Track 2), join a modded server (or host a local one), confirm the mod loads.
 
@@ -55,7 +55,7 @@ For the full self-host walkthrough — launch script, every command-line flag ex
 These come up enough that you can save the user pain by surfacing them before they hit the wall:
 
 - **Modkit is on Epic, modded game is on Steam.** Most-common confusion.
-- **Mods must live under `Mist/Content/Mods/<ModName>/`.** Anything outside is dropped by packaging.
+- **Mods must live under `Mist/Content/Mods/<ModName>/`.** Only assets checked in the Mod Manager cook list ship.
 - **Don't edit stock assets — child-class them.** Keeps the mod resilient to game updates.
 - **PIE before packaging.** Faster iteration loop.
 - **EAC must be off on modded servers.** Edit `Start.bat` or use the host's toggle.

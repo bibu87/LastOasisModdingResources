@@ -6,8 +6,8 @@ render, painting biomes, or placing POIs/camps/mobs. These are **field-tested fi
 [hosting guide](https://github.com/bibu87/LastOasisModdingResources/blob/main/docs/modkit-guides/host-a-modded-server.md#custom-maps) (the operator/launch
 side — `-MapPath`).
 
-The recurring theme: **UE 4.25 landscape work is a manual, in-editor job.** Don't expect to
-automate it (see §4), and expect a fresh landscape to render *black* until the virtual-texture
+The recurring theme: **editor Python cannot do landscape work; use MistMCP or the
+editor UI** (see §4). Expect a fresh landscape to render *black* until the virtual-texture
 setup exists (§2) — that surprises everyone.
 
 ---
@@ -76,10 +76,17 @@ Also add a **movable Sky Light** — a fresh level has none and looks dark other
 `Desert_2x2_sharedassets/`, but that folder is shared across maps and this desert material does
 not paint Tundra. Pick a "peaks"/high biome from `Volcanic_*`, `CanyonHigh_*`, or `Desert_*`.
 
-## 4. UE 4.25 Python automation limits (don't fight these)
+## 4. Automating landscape work: use MCP, not Python
 
-The Modkit is UE 4.25.4 (Python 3.7, PythonScriptPlugin *Experimental*). Editor-side automation
-of landscape/material work is largely **not viable** — confirmed empirically:
+MistMCP has landscape tools: `mist.create_landscape`, `mist.set_landscape_heightmap`,
+`mist.create_landscape_layer_info`, `mist.assign_landscape_layer_info`,
+`mist.set_landscape_weights_batch` and `mist.auto_paint_landscape`. A region is limited to 1,048,576
+samples, so work in chunks. Creating a landscape and writing
+heights was tested and works. Painting needs a layer info for each layer; the tools for that are newer
+and untested here, so try them on a test map first. For full-size maps, importing files is more
+practical than sending values through MCP.
+
+Editor **Python** (2.7, experimental plugin) is not viable for this — confirmed empirically:
 
 - Landscape heightmap/weightmap **import is not exposed to Python.** The Import Tiled Landscape
   dialog stays manual.
@@ -90,10 +97,20 @@ of landscape/material work is largely **not viable** — confirmed empirically:
   landscape **crashes the render thread**. And the stock `MF_*` ground functions have required
   inputs that a naive wiring leaves empty → the material fails to compile → gray fallback.
 
-**Conclusion:** do landscape import + material assignment **manually in the editor UI**, reusing
+**Conclusion:** use the MCP tools or the editor UI for import and material assignment, reusing
 a known-good stock landscape material (e.g. the one the `2x2Desert` map uses) rather than a
-Python-built one. A generator's job ends at producing correctly-named tile files; the editor
-import is hands-on.
+Python-built one.
+
+**Level setup a new map also needs:**
+
+- The level Blueprint's parent class must be `MistLevelActor`, compiled **and** saved. Otherwise PIE
+  exits with "The level actor is not set up properly".
+- The weather actor needs its `WeatherConteiner` set (spelled that way), e.g. `WC_Canyon`.
+- `MistWorldDataHolder` needs its weightmap cache: size the `MapBackground` AreaBounds box to the map,
+  then call `update_weightmaps()` from editor Python. Without it the log fills with "outside of saved
+  bounds". A 12 km map took about 20 minutes.
+- World Composition tiles default to a 500 m streaming distance, so everything further away is fog.
+  Stock maps use a "Main" layer at 130,000 cm with two generated LODs.
 
 ## 5. Populating a map — POIs, camps, trade, mobs (markers, not spawner actors)
 

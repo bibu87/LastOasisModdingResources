@@ -82,7 +82,7 @@ kills (§4) and chat (§5).
 - **Cross-tile travel is NOT exposed to Blueprint** — it's native and portal-driven
   (`MistWorldTravelPortal`, `MistPlayerWorldTravelComponent`). No `TravelToTile` node exists;
   route players through a portal overlap instead.
-- **Id gotcha (see §7):** IDs are Int64 and UE 4.25 has no reliable String→Int64 node. If your
+- **Id gotcha (see §8):** IDs are Int64 and UE 4.25 has no reliable String→Int64 node. If your
   id arrives as a string, **iterate `Get All Actors Of Class(MistPlayer)` and compare in string
   space** rather than calling `GetPlayerFromCharacterId`.
 
@@ -127,6 +127,9 @@ kills (§4) and chat (§5).
 - **Refreshing an open chest UI:** `Force Net Update` does **not** repaint a container someone has
   open. Call `CommitContainerUpdate(container, slot, player)` for each of the container's
   `user_players`, with **`slot = -1`** for a full refresh.
+- **Adding to the chest window:** bind `On Opened` / `On Closed` on the chest's
+  `MistInteractableInventoryComponent` and show your own widget next to it. Both fire on the client of
+  the player who opened it. `Custom Inventory Widget` replaces the whole window instead.
 
 ### Clan gating
 `MistClanPermissionComponent`, `MistClanOwnershipComponent`. Check a player against an owner
@@ -184,6 +187,12 @@ adds hit location/bone.
 
 **There is no GameMode/GameState kill-feed delegate** — every mod builds its own kill layer by
 binding `OnCharacterKilled` and forwarding through a custom BP interface to its manager/GameState.
+
+**Aimed clicks and melee.** Bind on the player's `MistMeleeCombatComponent` (`get_combat_component`) at
+runtime, without editing base assets: `on_combat_action_changed`, `melee_hit_event`,
+`melee_hit_received_event`. Right click shows up as the `BLOCK` action (tested with a repair hammer). Do not poll the button flags;
+they read false even while the button is held. `MistItemTemplate.ReceiveItemUsed` is not a click
+hook: it is the inventory *Use* action, and it consumes the item.
 
 ## 5. Chat interception (chat commands)
 
@@ -275,4 +284,5 @@ unlock node, an entry in `CachedPlaceablesCosts`, and config UMG. Drive auto-beh
   [MistMCP setup and pitfalls](https://github.com/bibu87/LastOasisModdingResources/blob/main/docs/mist-mcp.md).
 - `reference.md` — quick architectural facts + live lookup through MCP.
 - `maps-and-landscape.md` — the custom-map / landscape side.
+- `known-crashes.md` — editor, PIE, Python and MCP crashes.
 - `troubleshooting.md` — the server-vs-PIE failure modes referenced above.

@@ -29,41 +29,36 @@ For Last Oasis-specific knowledge on top of the tools, install the [Claude skill
 
 ## Pitfalls
 
-Found while building real mods through the bridge in September 2026 with MistMCP on UE 4.25.4. Later versions may have fixed some of these.
+Found while building real mods with MistMCP on UE 4.25.4, September to December 2026. Version 0.6.0 fixed several earlier limits: casts, loops and class pins now work through the bridge, and there are node types for making and breaking structs (not tested here). If you read older notes that say otherwise, check the tool's current schema with `tools/list`.
 
 ### Success does not mean it worked
 
-Several calls return a success result without applying the change. **Read the value back.**
+Unknown arguments are ignored without an error, and some changes are dropped silently. **Use the exact parameter names from the schema, and read the value back.**
 
-| Call | Problem | Workaround |
-| --- | --- | --- |
-| `set_blueprint_variable_details` | Cannot change an object variable's class | Delete and re-add the variable, but record its wiring first (see below) |
-| `rename_blueprint_function_parameter` | Ignores type arguments | Delete and re-add the parameter |
-| `add_blueprint_variable` | Ignores `is_array` and `instance_editable` | Use `container: "array"`; set `instance_editable` afterwards with `set_blueprint_variable_details` |
-| `set_blueprint_pin_default` | Cannot set class or object pins | Add a variable of that type with a default value and connect its getter |
-| `add_blueprint_node` | Ignores `node_x` / `node_y`; may rename custom events (`Init` becomes `Init_0`) | Position nodes afterwards; read the returned title |
-| `execute_pie_event` | Drops arguments | Test through an event that takes no parameters |
+- **Text pin defaults do not stick.** Use a String and convert it with `Conv_StringToText`.
+- **`FKey` variable defaults are lost** when set on creation. Compile, then set `"F6"` with `set_blueprint_default`.
+- **Changing a function's parameters does not refresh existing call nodes.** Delete and re-add them. A new output also has to be added to every Return node.
+- **Custom event names can change** (`Init` becomes `Init_0`). Read the returned name.
+- **Node IDs can change** when nodes are added. Read the graph again before connecting.
+- **An unconnected `MakeArray` pin gives an array with one empty element**, not an empty array.
+- **Replication settings of a custom event** (Run on Server, Reliable) must be set by hand in the editor; there are tools for variables and classes, but not for events.
 
 ### A clean compile is not proof
 
-- **`status: up_to_date` means nothing was recompiled.** If behaviour contradicts the graph, make a real change to the Blueprint and compile again.
-- **Deleting a variable deletes its Get/Set nodes** and can break the exec chain, and the Blueprint still compiles with no errors.
+- **`status: up_to_date` means nothing was recompiled.** If behaviour contradicts the graph, make a real change and compile again.
+- **Deleting a variable deletes its Get/Set nodes** and can break the exec chain, and the Blueprint still compiles.
 - **Default `BeginPlay` / `Tick` nodes in a new Actor Blueprint can be disabled placeholders** that never fire. Delete the node, compile, then add it back with `add_blueprint_override`.
-- `Tick` stayed dead even after that fix. A looping `K2_SetTimer` started from `BeginPlay` works. A time of `0.0` clears the timer.
 
 Verify by running PIE and reading state back.
 
-### Nodes the bridge cannot configure
-
-Casts, Break/Make Struct, ForEach and other macros, Create Event, and `Array_Add` / `Array_Length` have to be placed by hand. Alternatives that work:
-
-- `Array_IsValidIndex` instead of comparing against the array length
-- a function that calls itself with `Index + 1` instead of ForEach
-- connecting a custom event's `OutputDelegate` pin directly to a delegate input instead of Create Event
-
 ### Avoid crashes
 
-- **Stop PIE before compiling or editing.** Compiling during a dedicated-server PIE session crashed the editor every time it was reproduced.
+- **Stop PIE before compiling or editing.**
 - Save after every successful compile.
-- Do not create a `UserDefinedStruct` with the generic `create_asset`; opening it crashes the editor.
+- **Back up `Game/Modkit/AssetBackup/` before using `restore_base_assets`.** It once wrote corrupt files and removed the backups.
+- Do not reuse the name of a widget you just deleted.
 - Close a function's graph tab before deleting or restructuring that function.
+- Do not delete an asset whose children are loaded.
+- `start_cook` failed when the Modkit path contained a space, such as `Program Files`. Cook from the Mod Manager instead.
+
+The full list, including editor Python and PIE, is in [known crashes](../llm/claude/last-oasis-modkit/references/known-crashes.md).

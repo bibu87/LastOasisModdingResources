@@ -31,6 +31,8 @@ steamcmd.exe +force_install_dir "C:\Steam\LastOSDK" +login anonymous +app_update
 ./steamcmd.sh +force_install_dir ./LastOSDK +login anonymous +app_update 920720 validate +quit
 ```
 
+If the anonymous download is refused (SteamCMD exit code 8), sign in with an account that owns Last Oasis.
+
 ### Client side
 
 Just have Last Oasis installed on the default Steam branch — no opt-in required. The branches between client and server still need to match (default to default). If you're on a Beta branch for any reason, switch off it.
@@ -120,7 +122,7 @@ echo 903950 > steam_appid.txt
 List the mods in **MyRealm → Realm → Gameplay → `Mods=`**, for example `Mods=1234567890,1234567891`. According to the Modkit's own documentation (`Game/Modkit.MD`), the server does the rest:
 
 1. It starts on an empty waiting map until the backend assigns it a tile.
-2. It fetches the realm's mod list and downloads missing or outdated items anonymously from the Workshop. No Steam client or login is needed.
+2. It fetches the realm's mod list and downloads missing or outdated items anonymously from the Workshop. The documentation says no Steam client or login is needed, but see [If mods do not load](#if-mods-do-not-load).
 3. **It then stops, and does not restart itself.** Run it under something that restarts it: systemd, NSSM, a container restart policy, or a loop in your script.
 4. On the next start it mounts the mods and loads the assigned map.
 
@@ -131,6 +133,15 @@ Installed mods end up in `Mist/Content/Mods/<WORKSHOP_ID>/`, each with at least 
 - **Include every dependency.** They are not resolved for you; a mod's dependencies are in `modDependencies` in its `modinfo.json` and at the top of its Workshop description.
 - **Order matters.** It is the load order, so put dependencies before the mods that need them.
 - Players' clients download the same list when they join and ask for a restart before the mods are active.
+
+### If mods do not load
+
+In tests up to August 2026, before the current documentation, the server crashed as soon as a mod was present unless a Steam client was running on the same machine. If you still see this:
+
+- **Log says `Steam services are not available`, then a crash in `GetModInfo`:** install the Steam client on the server machine and keep it signed in. Use a different account from the one you play on. On Linux, SteamCMD alone was not enough.
+- **Stuck at `Download progress: 0.0%` on the first start with a new mod:** restart the server once.
+- **Players connect, then drop after exactly 60 seconds:** check for `steamclient64.dll`, `tier0_s64.dll` and `vstdlib_s64.dll` in `Mist/Binaries/Win64/`. Copies placed there by hand break player authentication; move them out.
+- **A custom map fails with `Failed to load package` and `Could not find class`:** the server build is older than the Modkit build that cooked the map. Update the server.
 
 ### Manual download (fallback)
 

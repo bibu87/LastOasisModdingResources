@@ -17,8 +17,8 @@ That five-question set narrows ~80% of cases.
 ## Common failure modes and their fixes
 
 ### Packaging fails / "Asset not found in mod folder"
-- **Cause**: assets referenced by the mod live outside `Mist/Content/Mods/<YourMod>/`. Packager only includes that folder.
-- **Fix**: move offending assets into the mod folder, or — if they're stock assets you only *reference* — make sure you reference them by soft path/parent class, not by re-saving them somewhere.
+- **Cause**: an asset the mod needs is not checked in the Mod Manager cook list, or its path changed since the list was refreshed.
+- **Fix**: save everything, refresh the cook list, and check the missing asset. Leave a base-game asset unchecked only if the shipped game has the same version. With MCP, `mist.get_cook_plan` explains what is included and why.
 - **Diagnostic**: Modkit Output Log shows which assets were excluded. Ask the user to share that snippet.
 
 ### Packaging fails with shader/cook errors
@@ -33,6 +33,10 @@ That five-question set narrows ~80% of cases.
   3. The server downloaded the mod but was not restarted afterwards.
   4. Mod was uploaded but Workshop visibility is set to private/friends-only.
 - **Diagnostic**: ask the user to confirm each of these in order.
+
+### Server crashes at boot in `GetModInfo` after "Steam services are not available"
+- **Cause**: the server found a mod but has no Steam session. Seen up to August 2026.
+- **Fix**: keep a signed-in Steam client running on the server machine, on a different account from the player's. Do not copy Steam DLLs next to the server exe; that breaks player logins. Details in the [hosting guide](https://github.com/bibu87/LastOasisModdingResources/blob/main/docs/modkit-guides/host-a-modded-server.md#if-mods-do-not-load).
 
 ### Server crashes on load with EAC error
 - **Cause**: Easy Anti-Cheat is incompatible with modded servers.
@@ -80,7 +84,7 @@ That five-question set narrows ~80% of cases.
 - **Diagnostic**: in PIE, place an actor of the modded class manually and confirm the changes show up. If they do, the load path is the issue (not the mod itself).
 
 ### Multiple mods loaded, one or more aren't working
-- **Cause**: Workshop mods that touch the same systems can conflict. Last-loaded usually wins — but order is not always predictable.
+- **Cause**: Workshop mods that touch the same systems can conflict. The order of IDs in the realm's `Mods=` list is the load order.
 - **Diagnostic**: disable mods one at a time until the conflict is found. Then check whether the two mods child-class the same parent or override the same data table.
 - **Fix**: pick one, document the conflict on the Workshop page. There's no general dependency-resolution system — the community manages this socially.
 
@@ -91,10 +95,13 @@ That five-question set narrows ~80% of cases.
   3. Mod ID typo in the `Mods=` field.
 - **Diagnostic**: SSH or open the server's filesystem. Confirm the mod folder exists at the expected path.
 
+### Editor crashes while working, in PIE, or from a script
+- See `known-crashes.md` for known triggers, and for where to find the log and crash report.
+
 ### Modkit editor crashes on launch / asset load
 - **Causes**: usually corrupted DDC (derived data cache) or a project plugin issue.
 - **Fix attempts**:
-  1. Delete `Saved/`, `Intermediate/`, and the project's DDC, relaunch (slow but often works).
+  1. Close the editor, delete `Intermediate/` and `DerivedDataCache/`, relaunch (slow but often works). **Never delete `Game/Saved/`: `Saved/Mods/` holds the source of the user's mods.** Back it up first in any case.
   2. Verify the Modkit install via Epic.
   3. Check that the user has enough disk space — UE 4.25 is generous with cache.
 

@@ -48,9 +48,9 @@ These are stable enough to answer from memory — but flag uncertainty if the us
 - `Creatures/` — wildlife and enemies.
 - `UI/` — UMG widgets.
 - `Maps/` — oases, levels.
-- `Mods/` — **where your mod must live.** Anything else is dropped on package.
+- `Mods/` — **where your mod must live.** Modified base-game assets can ship too, if checked in the cook list.
 
-**Mod packaging** produces `.pak` (UE pak file) and on newer projects possibly `.utoc`/`.ucas` (IO Store). The Modkit's built-in tool handles this; manual `UnrealPak.exe` invocations are usually unnecessary.
+**Mod packaging** produces `.pak` (UE pak file) and its signature. The Modkit's built-in tool handles this; manual `UnrealPak.exe` invocations are usually unnecessary.
 
 **Server config**
 - Servers use INI files in `Mist/Saved/Config/WindowsServer/` (or `LinuxServer/`).

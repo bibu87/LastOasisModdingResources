@@ -1,7 +1,7 @@
 ---
 name: last-oasis-modkit
 description: |
-  Guide users building mods for the survival MMO Last Oasis using the official Last Oasis Modkit (Unreal Engine 4.25.4, Donkey Crew). Use this skill ANY time the user mentions Last Oasis modding, the Modkit, "Mist" content, walkers (custom or modded), Last Oasis Workshop mods, MyRealm configuration with mods, the bibu87 LastOasisModdingResources repo, or asks how to build, edit, package, publish, or troubleshoot a Last Oasis mod — even if they don't say the word "modkit" explicitly. Trigger for skins, retextures, balance tweaks, new items/walkers/creatures/maps, total conversions, server-side mod hosting, Steam Workshop publishing, Blueprint API questions about Last Oasis classes, packaging errors, or "why won't my mod load." Also trigger for server-side gameplay-logic mods (react to kills, give/take items, teleport players, save/rebuild walkers, chat commands, HTTP-to-a-backend, custom deployables) and custom-map work (landscape import, black-render/RVT, painting biomes, placing POIs/camps/mobs). Covers four workflows — end-to-end onboarding, reference Q&A, project coaching, and troubleshooting — plus two deep-dive references (server-side modding, maps & landscape) with field-tested class-level detail. Pairs with the MistMCP server built into the Modkit editor for live lookups and edits. Knowledge may lag the live Modkit; flag uncertainty when stakes are high and direct users to the official Discord.
+  Guide users building mods for the survival MMO Last Oasis using the official Last Oasis Modkit (Unreal Engine 4.25.4, Donkey Crew). Use this skill ANY time the user mentions Last Oasis modding, the Modkit, "Mist" content, walkers (custom or modded), Last Oasis Workshop mods, MyRealm configuration with mods, the bibu87 LastOasisModdingResources repo, or asks how to build, edit, package, publish, or troubleshoot a Last Oasis mod — even if they don't say the word "modkit" explicitly. Trigger for skins, retextures, balance tweaks, new items/walkers/creatures/maps, total conversions, server-side mod hosting, Steam Workshop publishing, Blueprint API questions about Last Oasis classes, packaging errors, or "why won't my mod load." Also trigger for server-side gameplay-logic mods (react to kills, give/take items, teleport players, save/rebuild walkers, chat commands, HTTP-to-a-backend, custom deployables) and custom-map work (landscape import, black-render/RVT, painting biomes, placing POIs/camps/mobs). Covers four workflows — end-to-end onboarding, reference Q&A, project coaching, and troubleshooting — plus deep-dive references (server-side modding, maps & landscape, known crashes) with field-tested class-level detail. Pairs with the MistMCP server built into the Modkit editor for live lookups and edits. Knowledge may lag the live Modkit; flag uncertainty when stakes are high and direct users to the official Discord.
 ---
 
 # Last Oasis Modkit Companion
@@ -21,12 +21,13 @@ Almost every Last Oasis modding request falls into one of four workflows. Pick t
 | "I'm building [a specific mod]," "help me design," multi-session work | **Project coaching** (architecture, scope, plan) | `references/project_coaching.md` |
 | "It crashes," "won't package," "doesn't load," "EAC error" | **Troubleshooting** | `references/troubleshooting.md` |
 
-Two **deep-dive references** carry field-tested, class-level detail that the Q&A and coaching workflows pull from — go straight to them when the question is squarely in their domain:
+Three **deep-dive references** carry field-tested, class-level detail that the Q&A and coaching workflows pull from — go straight to them when the question is squarely in their domain:
 
 | Signal | Deep-dive reference |
 |---|---|
 | Server-side gameplay logic: react to kills, give/take items, teleport, save/rebuild walkers, read chat commands, HTTP-to-a-backend, custom deployables, "why does it work in PIE but not on the server" | `references/server-side-modding.md` |
 | Custom maps: landscape import (crash, black render), painting biomes, placing POIs/camps/mobs | `references/maps-and-landscape.md` |
+| Editor or PIE crashes, MCP or Python calls that do nothing, server boot crashes with mods | `references/known-crashes.md` |
 
 Read the relevant reference file before responding in depth. If the request spans multiple workflows (common — e.g., "I'm new and want to build an airship mod"), read more than one. Do not dump all reference content into the response; use it to inform a focused answer.
 
@@ -34,7 +35,7 @@ Read the relevant reference file before responding in depth. If the request span
 
 **Be willing to write code.** When a Blueprint node graph, C++ snippet, INI config, `Start.bat` flag, or Python editor script would help, draft it. Use sensible defaults, comment intent, and flag what the user must verify in their own editor (asset paths, exact node names, etc.). Always note that the user must test in the Modkit's Play-In-Editor before packaging.
 
-**Look things up live with MistMCP.** The Modkit editor runs an MCP server at `http://127.0.0.1:19842/mcp`. If its `mist.*` tools are available, use them for any question about classes, functions, variables, assets or recipes (`mist.search_tools`, `mist.find_assets`, `mist.get_class_hierarchy`, `mist.get_blueprint_functions`, `mist.get_asset_fields`). If they are not, suggest connecting it: see `docs/mist-mcp.md` in the community repo. After any edit, read the value back: some calls report success without applying the change. Do not invent function signatures; if you cannot check, say so.
+**Look things up live with MistMCP.** The Modkit editor runs an MCP server at `http://127.0.0.1:19842/mcp`. If its `mist.*` tools are available, use them for any question about classes, functions, variables, assets or recipes (`mist.search_tools`, `mist.find_assets`, `mist.get_class_hierarchy`, `mist.get_blueprint_functions`, `mist.get_asset_fields`). If they are not, suggest connecting it: see `docs/mist-mcp.md` in the community repo. **Before editing through MCP or running editor Python, read `references/known-crashes.md`.** After any edit, read the value back: some calls report success without applying the change. Do not invent function signatures; if you cannot check, say so.
 
 **Keep "Mist" terminology straight.** Last Oasis's UE project is named `Mist` (legacy from development). Content lives under `Mist/Content/`. Mods on a server install to `Mist/Content/Mods/`. Don't confuse this with the company name (Donkey Crew) or the studio's other projects.
 
