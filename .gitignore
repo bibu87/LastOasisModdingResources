@@ -1,7 +1,7 @@
 # Local Claude Code workspace settings
 .claude/
 
-# Local unzipped copy of llm/claude/claude-skill.zip
+# Local unzipped copy of the old skill bundle
 llm/claude/extracted/
 
 # Python bytecode cache
