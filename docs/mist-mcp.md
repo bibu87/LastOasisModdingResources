@@ -41,7 +41,22 @@ Unknown arguments are ignored without an error, and some changes are dropped sil
 - **Custom event names can change** (`Init` becomes `Init_0`). Read the returned name.
 - **Node IDs can change** when nodes are added. Read the graph again before connecting.
 - **An unconnected `MakeArray` pin gives an array with one empty element**, not an empty array.
-- **Replication settings of a custom event** (Run on Server, Reliable) must be set by hand in the editor; there are tools for variables and classes, but not for events.
+
+### Not possible through the bridge
+
+As of version 0.6.0:
+
+- **Replication of a custom event** (Run on Server, Reliable). There are tools for variables and classes, but not for events. Set it by hand in the editor.
+- **Changing a Blueprint's parent class.** New maps need this: the level Blueprint's parent must be `MistLevelActor`.
+- **World Composition settings:** streaming distance, layers and tile LODs.
+- **Inserting a widget at a position.** `add_widget` always adds it last. To reorder, delete the later widgets and add them again under new names.
+- **Get/Set nodes for function local variables.** The variable can be created, but placing nodes for it failed. Use a member variable and reset it at the start of the function.
+
+### Practical limits
+
+- **Large landscapes:** when an AI sends the values itself, about 1,000 per call is realistic. Import full maps from files.
+- **`py` console commands** do not return their output in the reply. Write it to a file and read that.
+- **A hidden dialog blocks the bridge.** If calls stop answering, look for a pop-up in the editor. One cause is Git Bash rewriting `/Game/...` arguments, which triggers "Map load failed"; set `MSYS_NO_PATHCONV=1`.
 
 ### A clean compile is not proof
 
